@@ -378,9 +378,14 @@ async def get_hours():
         doc = default_settings.model_dump()
         await db.settings.insert_one(doc)
         settings = doc
+    
+    # Check if restaurant is currently open based on hours
+    is_open = await is_restaurant_open()
+    
     return {
-        "restaurant_open": settings.get("restaurant_open", True),
-        "opening_hours": settings.get("opening_hours", {})
+        "restaurant_open": is_open and settings.get("restaurant_open", True),
+        "opening_hours": settings.get("opening_hours", {}),
+        "manual_override": settings.get("restaurant_open", True)
     }
 
 @api_router.get("/settings/delivery")
