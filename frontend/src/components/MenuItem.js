@@ -112,7 +112,8 @@ const MenuItem = ({ item }) => {
   };
 
   const handleBack = () => {
-    if (currentStep === 'supplements') setCurrentStep('sauces');
+    if (currentStep === 'boisson_option') setCurrentStep('supplements');
+    else if (currentStep === 'supplements') setCurrentStep('sauces');
     else if (currentStep === 'sauces') {
       if (needsBoissonSelection()) setCurrentStep('boisson');
       else if (needsMeatSelection()) setCurrentStep('meats');
