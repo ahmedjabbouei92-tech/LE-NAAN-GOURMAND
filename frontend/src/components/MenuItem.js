@@ -201,52 +201,143 @@ const MenuItem = ({ item }) => {
         </div>
       </Card>
 
-      {/* Dialog for meat selection */}
+      {/* Dialog for meat selection and supplements */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="bg-card border-border max-w-md">
+        <DialogContent className="bg-card border-border max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-white text-xl font-heading">
-              Choisissez vos viandes
+              {!showSupplements ? 'Choisissez vos viandes' : 'Ajoutez des suppléments'}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-muted-foreground">
-              Sélectionnez <span className="text-primary font-bold">{getMeatCount()}</span> viande(s)
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {VIANDES.map((meat) => (
-                <div
-                  key={meat}
-                  onClick={() => handleMeatToggle(meat)}
-                  className={`flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all ${
-                    selectedMeats.includes(meat)
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:border-primary/50'
-                  }`}
-                  data-testid={`meat-option-${meat}`}
-                >
-                  <Checkbox
-                    checked={selectedMeats.includes(meat)}
-                    className="border-primary"
-                  />
-                  <Label className="text-white cursor-pointer flex-1">{meat}</Label>
+          
+          {!showSupplements && needsMeatSelection() ? (
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                Sélectionnez <span className="text-primary font-bold">{getMeatCount()}</span> viande(s)
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {VIANDES.map((meat) => (
+                  <div
+                    key={meat}
+                    onClick={() => handleMeatToggle(meat)}
+                    className={`flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all ${
+                      selectedMeats.includes(meat)
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                    data-testid={`meat-option-${meat}`}
+                  >
+                    <Checkbox
+                      checked={selectedMeats.includes(meat)}
+                      className="border-primary"
+                    />
+                    <Label className="text-white cursor-pointer flex-1">{meat}</Label>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-between items-center pt-4 border-t border-border">
+                <span className="text-sm text-muted-foreground">
+                  {selectedMeats.length} / {getMeatCount()} sélectionnée(s)
+                </span>
+                {canHaveSupplements() ? (
+                  <Button
+                    onClick={() => {
+                      if (needsMeatSelection()) {
+                        const meatCount = getMeatCount();
+                        if (selectedMeats.length !== meatCount) {
+                          toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
+                          return;
+                        }
+                      }
+                      setShowSupplements(true);
+                    }}
+                    className="bg-primary hover:bg-primary/90 text-black font-semibold"
+                    data-testid="next-supplements"
+                  >
+                    Suivant
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={confirmSelection}
+                    disabled={selectedMeats.length !== getMeatCount()}
+                    className="bg-primary hover:bg-primary/90 text-black font-semibold"
+                    data-testid="confirm-meat-selection"
+                  >
+                    Ajouter au panier
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                Sélectionnez vos suppléments (optionnel)
+              </p>
+              <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                {SUPPLEMENTS.map((supplement) => (
+                  <div
+                    key={supplement.name}
+                    onClick={() => handleSupplementToggle(supplement)}
+                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                      selectedSupplements.find(s => s.name === supplement.name)
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                    data-testid={`supplement-option-${supplement.name}`}
+                  >
+                    <div className="flex items-center space-x-2 flex-1">
+                      <Checkbox
+                        checked={selectedSupplements.find(s => s.name === supplement.name)}
+                        className="border-primary"
+                      />
+                      <Label className="text-white cursor-pointer">{supplement.name}</Label>
+                    </div>
+                    <span className="text-primary font-semibold">
+                      {supplement.price === 0 ? 'Gratuit' : `+${supplement.price.toFixed(2)}€`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="pt-4 border-t border-border space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-white">Prix de base:</span>
+                  <span className="text-white">{item.price.toFixed(2)}€</span>
                 </div>
-              ))}
+                {selectedSupplements.length > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Suppléments:</span>
+                    <span className="text-primary">
+                      +{selectedSupplements.reduce((sum, s) => sum + s.price, 0).toFixed(2)}€
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between text-lg font-bold">
+                  <span className="text-white">Total:</span>
+                  <span className="text-primary">
+                    {(item.price + selectedSupplements.reduce((sum, s) => sum + s.price, 0)).toFixed(2)}€
+                  </span>
+                </div>
+                <div className="flex space-x-2">
+                  {needsMeatSelection() && (
+                    <Button
+                      onClick={() => setShowSupplements(false)}
+                      variant="outline"
+                      className="flex-1 border-border text-white"
+                    >
+                      Retour
+                    </Button>
+                  )}
+                  <Button
+                    onClick={confirmSelection}
+                    className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold"
+                    data-testid="confirm-selection"
+                  >
+                    Ajouter au panier
+                  </Button>
+                </div>
+              </div>
             </div>
-            <div className="flex justify-between items-center pt-4 border-t border-border">
-              <span className="text-sm text-muted-foreground">
-                {selectedMeats.length} / {getMeatCount()} sélectionnée(s)
-              </span>
-              <Button
-                onClick={confirmSelection}
-                disabled={selectedMeats.length !== getMeatCount()}
-                className="bg-primary hover:bg-primary/90 text-black font-semibold"
-                data-testid="confirm-meat-selection"
-              >
-                Ajouter au panier
-              </Button>
-            </div>
-          </div>
+          )}
         </DialogContent>
       </Dialog>
     </>
