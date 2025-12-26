@@ -173,6 +173,9 @@ const Cart = () => {
                     {item.selectedMeats && (
                       <p className="text-sm text-primary mt-1">🥩 {item.selectedMeats.join(', ')}</p>
                     )}
+                    {item.selectedBoisson && (
+                      <p className="text-sm text-primary mt-1">🥤 {item.selectedBoisson}</p>
+                    )}
                     {item.selectedSupplements && item.selectedSupplements.length > 0 && (
                       <div className="mt-2 space-y-1">
                         <p className="text-xs text-muted-foreground font-semibold">Suppléments:</p>
