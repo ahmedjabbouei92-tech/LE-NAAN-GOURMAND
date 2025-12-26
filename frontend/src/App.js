@@ -32,6 +32,11 @@ function App() {
               <Route path="/cart" element={<Cart />} />
               <Route path="/order-success" element={<OrderSuccess />} />
               
+              {/* Client Routes */}
+              <Route path="/client/register" element={<ClientRegister />} />
+              <Route path="/client/login" element={<ClientLogin />} />
+              <Route path="/client/profile" element={<ClientProfile />} />
+              
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
