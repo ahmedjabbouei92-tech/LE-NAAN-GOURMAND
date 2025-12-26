@@ -283,6 +283,10 @@ const MenuItem = ({ item }) => {
               <p className="text-muted-foreground">
                 Sélectionnez vos suppléments (optionnel)
               </p>
+              <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                <p className="text-sm text-primary font-semibold">🎁 Sauces: 3 premières gratuites !</p>
+                <p className="text-xs text-muted-foreground">À partir de la 4ème sauce: +0.50€ par sauce</p>
+              </div>
               <div className="space-y-2 max-h-[400px] overflow-y-auto">
                 {SUPPLEMENTS.map((supplement) => (
                   <div
@@ -303,7 +307,12 @@ const MenuItem = ({ item }) => {
                       <Label className="text-white cursor-pointer">{supplement.name}</Label>
                     </div>
                     <span className="text-primary font-semibold">
-                      {supplement.price === 0 ? 'Gratuit' : `+${supplement.price.toFixed(2)}€`}
+                      {supplement.name.includes('Sauce') 
+                        ? '🎁' 
+                        : supplement.price === 0 
+                          ? 'Gratuit' 
+                          : `+${supplement.price.toFixed(2)}€`
+                      }
                     </span>
                   </div>
                 ))}
