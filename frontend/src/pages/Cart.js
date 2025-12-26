@@ -345,6 +345,31 @@ const Cart = () => {
                 />
                 {deliveryType === 'delivery' && (
                   <>
+                    {/* Address Book Selection */}
+                    {isLoggedIn && savedAddresses.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="text-white flex items-center">
+                          <MapPin className="w-4 h-4 mr-2 text-primary" />
+                          Choisir une adresse
+                        </Label>
+                        <Select value={selectedAddressId} onValueChange={handleAddressSelect}>
+                          <SelectTrigger className="bg-background border-border text-white">
+                            <SelectValue placeholder="Sélectionner une adresse" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-border">
+                            {savedAddresses.map(addr => (
+                              <SelectItem key={addr.id} value={addr.id} className="text-white">
+                                {addr.label} - {addr.address}, {addr.postal_code}
+                                {addr.is_default && ' ⭐'}
+                              </SelectItem>
+                            ))}
+                            <SelectItem value="new" className="text-primary">
+                              + Nouvelle adresse
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                     <Input
                       placeholder="Adresse de livraison *"
                       value={customerInfo.address}
