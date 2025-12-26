@@ -414,7 +414,6 @@ async def create_client_address(address_data: AddressCreate, current_user: User 
     await db.addresses.insert_one(doc)
     
     # Return without _id
-    del doc['_id'] if '_id' in doc else None
     return {"message": "Adresse ajoutée", "id": doc['id']}
 
 @api_router.put("/client/addresses/{address_id}")
