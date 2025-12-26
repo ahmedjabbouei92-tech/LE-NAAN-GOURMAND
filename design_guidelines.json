@@ -1,0 +1,189 @@
+{
+  "identity": {
+    "persona": "E1",
+    "mission": "Create a top 1% design by fusing disparate disciplines.",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "design_strategy": {
+    "theme": "Organic & Earthy (Modern Naan Restaurant)",
+    "archetype": "ARCHETYPE 1: ORGANIC & EARTHY",
+    "vibe": "Grounded, matte, physical, appetizing, elegant.",
+    "context": "Mobile-first Restaurant Ordering Web App"
+  },
+  "typography": {
+    "fonts": {
+      "headings": {
+        "family": "Playfair Display, serif",
+        "usage": "Headings (h1-h3), Hero text",
+        "weights": ["Regular", "SemiBold", "Bold"],
+        "letter_spacing": "tracking-tight"
+      },
+      "body": {
+        "family": "Manrope, sans-serif",
+        "usage": "Body text, UI elements, Buttons",
+        "weights": ["Light", "Regular", "Medium", "Bold"],
+        "letter_spacing": "tracking-normal"
+      },
+      "accents": {
+        "family": "Caveat, cursive",
+        "usage": "Special offers, 'Chef's Choice' tags",
+        "weights": ["Regular"]
+      }
+    },
+    "scale": {
+      "h1": "text-4xl md:text-6xl font-bold tracking-tighter",
+      "h2": "text-3xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium",
+      "body_lg": "text-lg md:text-xl leading-relaxed",
+      "body_base": "text-base leading-relaxed",
+      "caption": "text-sm text-muted-foreground tracking-wide uppercase"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "name": "Deep Forest Green",
+        "hex": "#1A4D2E",
+        "tailwind": "bg-[#1A4D2E] text-white"
+      },
+      "secondary": {
+        "name": "Warm Beige",
+        "hex": "#F5F1E8",
+        "tailwind": "bg-[#F5F1E8] text-[#1A4D2E]"
+      },
+      "accent": {
+        "name": "Terracotta Spice",
+        "hex": "#E07A5F",
+        "tailwind": "bg-[#E07A5F] text-white"
+      },
+      "neutral": {
+        "light": "#FAF9F6",
+        "dark": "#2D3436",
+        "border": "#E5E0D8"
+      }
+    },
+    "modes": {
+      "light": {
+        "background": "#F5F1E8",
+        "foreground": "#1A4D2E",
+        "card": "#FFFFFF",
+        "card_foreground": "#2D3436",
+        "primary": "#1A4D2E",
+        "primary_foreground": "#FFFFFF",
+        "secondary": "#E8E4D9",
+        "secondary_foreground": "#1A4D2E",
+        "muted": "#E8E4D9",
+        "muted_foreground": "#6B7280",
+        "accent": "#E07A5F",
+        "accent_foreground": "#FFFFFF",
+        "border": "#D1CFC7"
+      },
+      "dark": {
+        "background": "#0F1C15",
+        "foreground": "#F5F1E8",
+        "card": "#16261D",
+        "card_foreground": "#F5F1E8",
+        "primary": "#4F775D",
+        "primary_foreground": "#FFFFFF",
+        "secondary": "#1F3327",
+        "secondary_foreground": "#F5F1E8",
+        "muted": "#1F3327",
+        "muted_foreground": "#9CA3AF",
+        "accent": "#E07A5F",
+        "accent_foreground": "#FFFFFF",
+        "border": "#2A4032"
+      }
+    }
+  },
+  "spacing": {
+    "scale": ["p-1", "p-2", "p-4", "p-6", "p-8", "p-12", "p-16", "p-20", "p-24", "p-32"],
+    "philosophy": "Generous spacing. Use 2-3x more than typical designs.",
+    "containers": "Containers with borders MUST have internal padding (p-6 or p-8)."
+  },
+  "layout": {
+    "grid_system": {
+      "marketing": "MODE A: THE TETRIS GRID (Asymmetry, Tension)",
+      "dashboard": "MODE B: THE CONTROL ROOM GRID (Density, Correlation)",
+      "menu": "Responsive Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+    },
+    "rules": [
+      "Mobile-First: Start with grid-cols-1.",
+      "Optical Alignment: Center text visually, not just mathematically.",
+      "Direct Children: Grid items must be direct children."
+    ]
+  },
+  "components": {
+    "buttons": {
+      "style": "Pill-shaped or Soft Rounded (rounded-full or rounded-xl)",
+      "interaction": "Scale down on click (active:scale-95), Lift on hover (-translate-y-1)",
+      "shadow": "shadow-lg hover:shadow-xl transition-all duration-300"
+    },
+    "cards": {
+      "style": "Clean, minimal borders, generous padding.",
+      "border": "border border-border/50",
+      "background": "bg-card/50 backdrop-blur-sm (Glassmorphism lite)",
+      "hover": "hover:border-primary/30 hover:shadow-md transition-all duration-300"
+    },
+    "inputs": {
+      "style": "bg-background border-border focus:ring-2 focus:ring-primary/20 rounded-lg h-12"
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "micro_interactions": "Hover lifts, button presses, focus rings.",
+    "page_transitions": "Fade in + Slide up (y: 20 -> 0, opacity: 0 -> 1)",
+    "scroll": "Use Lenis for smooth scrolling."
+  },
+  "assets": {
+    "images": [
+      {
+        "category": "Hero/Naan",
+        "url": "https://images.unsplash.com/photo-1611107517117-e5f1b0c898bf?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Close up of Naan bread texture"
+      },
+      {
+        "category": "Dishes/Curry",
+        "url": "https://images.unsplash.com/photo-1595959524165-0d395008e55b?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Elegant black bowl with curry"
+      },
+      {
+        "category": "Ingredients/Freshness",
+        "url": "https://images.unsplash.com/photo-1560841580-160ce135045a?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Fresh green herbs (mint/coriander)"
+      },
+      {
+        "category": "Atmosphere",
+        "url": "https://images.unsplash.com/photo-1736680056361-6a2f6e35fa50?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Metal bowl food on table"
+      }
+    ],
+    "icons": "Lucide React (default), Phosphor Icons (for elegance)"
+  },
+  "tech_stack": {
+    "frontend": "React",
+    "styling": "Tailwind CSS",
+    "ui_library": "Shadcn/UI (Customized)",
+    "icons": "lucide-react",
+    "animation": "framer-motion"
+  },
+  "universal_guidelines": [
+    "Avoid 'AI slop' aesthetic (generic centered layouts, gradients).",
+    "Create depth with z-index and layered elements.",
+    "Use glassmorphism (backdrop-blur-md) for overlays.",
+    "NO universal transitions (transition: all). Target specific properties.",
+    "NO text-align: center on body/app container.",
+    "Use modern button styles (pill/sharp).",
+    "Add micro-animations to ALL interactions.",
+    "Use 2-3x more spacing than comfortable.",
+    "Use 'sonner' for toasts.",
+    "All interactive elements MUST have data-testid."
+  ],
+  "instructions_to_main_agent": "Implement the design system in tailwind.config.js first. Then build the layout components. Use the provided image URLs for placeholders. Focus on the 'Organic & Earthy' vibe with the Deep Forest Green and Warm Beige palette. Ensure the delivery time constraint logic (18:00-00:00) is visually communicated (e.g., a status indicator)."
+}
