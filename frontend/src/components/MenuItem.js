@@ -38,6 +38,8 @@ const SUPPLEMENTS = [
   { name: 'Sauce Harissa', price: 0.00 },
   { name: 'Sauce Ketchup', price: 0.00 },
   { name: 'Sauce Mayonnaise', price: 0.00 },
+  { name: 'Sauce Chili Thaï', price: 0.00 },
+  { name: 'Sauce Brésil', price: 0.00 },
 ];
 
 const MenuItem = ({ item }) => {
