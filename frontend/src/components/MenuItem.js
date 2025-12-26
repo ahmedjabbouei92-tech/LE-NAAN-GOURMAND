@@ -102,9 +102,13 @@ const MenuItem = ({ item }) => {
   };
 
   const handleAddToCart = () => {
-    if (needsMeatSelection() || canHaveSupplements()) {
+    if (needsMeatSelection()) {
       setIsDialogOpen(true);
       setShowSupplements(false);
+    } else if (canHaveSupplements()) {
+      // Articles qui peuvent avoir des suppléments mais pas de sélection de viandes (ex: Naans)
+      setIsDialogOpen(true);
+      setShowSupplements(true);
     } else {
       addToCart(item);
       toast.success(`${item.name} ajouté au panier`, {
