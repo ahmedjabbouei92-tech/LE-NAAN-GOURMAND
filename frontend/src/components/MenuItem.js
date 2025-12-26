@@ -61,6 +61,7 @@ const MenuItem = ({ item }) => {
   const { addToCart } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMeats, setSelectedMeats] = useState([]);
+  const [selectedBoisson, setSelectedBoisson] = useState('');
   const [selectedSupplements, setSelectedSupplements] = useState([]);
   const [showSupplements, setShowSupplements] = useState(false);
 
@@ -71,6 +72,12 @@ const MenuItem = ({ item }) => {
       (name.includes('tacos') || name.includes('bowl') || name.includes('assiette')) &&
       (name.includes('simple') || name.includes('caprice') || name.includes('royal'))
     );
+  };
+
+  // Détecter si l'article nécessite une sélection de boisson (Menu)
+  const needsBoissonSelection = () => {
+    const name = item.name.toLowerCase();
+    return name.includes('menu');
   };
 
   // Détecter si l'article peut avoir des suppléments
