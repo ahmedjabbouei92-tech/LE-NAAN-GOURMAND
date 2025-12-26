@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Save, LogOut, ShoppingBag } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import { User, Save, LogOut, ShoppingBag, MapPin, Plus, Edit, Trash2, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -17,6 +19,7 @@ const ClientProfile = () => {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [addresses, setAddresses] = useState([]);
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({
     phone: '',
@@ -24,6 +27,18 @@ const ClientProfile = () => {
     postal_code: ''
   });
   const [loading, setLoading] = useState(true);
+  
+  // Address dialog state
+  const [isAddressDialogOpen, setIsAddressDialogOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(null);
+  const [addressFormData, setAddressFormData] = useState({
+    label: '',
+    address: '',
+    postal_code: '',
+    city: '',
+    phone: '',
+    is_default: false
+  });
 
   useEffect(() => {
     const token = localStorage.getItem('client_token');
@@ -33,6 +48,7 @@ const ClientProfile = () => {
     }
     fetchProfile();
     fetchOrders();
+    fetchAddresses();
   }, []);
 
   const fetchProfile = async () => {
@@ -69,6 +85,18 @@ const ClientProfile = () => {
     }
   };
 
+  const fetchAddresses = async () => {
+    try {
+      const token = localStorage.getItem('client_token');
+      const res = await axios.get(`${API}/client/addresses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAddresses(res.data);
+    } catch (error) {
+      console.error('Erreur:', error);
+    }
+  };
+
   const handleSave = async () => {
     try {
       const token = localStorage.getItem('client_token');
@@ -90,6 +118,88 @@ const ClientProfile = () => {
     localStorage.removeItem('client_user');
     navigate('/');
     toast.success('Déconnexion réussie');
+  };
+
+  // Address handlers
+  const openAddressDialog = (address = null) => {
+    if (address) {
+      setEditingAddress(address);
+      setAddressFormData({
+        label: address.label,
+        address: address.address,
+        postal_code: address.postal_code,
+        city: address.city,
+        phone: address.phone || '',
+        is_default: address.is_default
+      });
+    } else {
+      setEditingAddress(null);
+      setAddressFormData({
+        label: '',
+        address: '',
+        postal_code: '',
+        city: '',
+        phone: '',
+        is_default: addresses.length === 0
+      });
+    }
+    setIsAddressDialogOpen(true);
+  };
+
+  const handleAddressSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('client_token');
+      if (editingAddress) {
+        await axios.put(
+          `${API}/client/addresses/${editingAddress.id}`,
+          addressFormData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success('Adresse modifiée');
+      } else {
+        await axios.post(
+          `${API}/client/addresses`,
+          addressFormData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success('Adresse ajoutée');
+      }
+      setIsAddressDialogOpen(false);
+      setEditingAddress(null);
+      fetchAddresses();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erreur');
+    }
+  };
+
+  const handleDeleteAddress = async (addressId) => {
+    if (!window.confirm('Supprimer cette adresse ?')) return;
+    try {
+      const token = localStorage.getItem('client_token');
+      await axios.delete(`${API}/client/addresses/${addressId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Adresse supprimée');
+      fetchAddresses();
+    } catch (error) {
+      toast.error('Erreur lors de la suppression');
+    }
+  };
+
+  const setDefaultAddress = async (addressId) => {
+    try {
+      const token = localStorage.getItem('client_token');
+      await axios.put(
+        `${API}/client/addresses/${addressId}/default`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Adresse par défaut mise à jour');
+      fetchAddresses();
+    } catch (error) {
+      toast.error('Erreur');
+    }
   };
 
   const statusLabels = {
@@ -140,7 +250,7 @@ const ClientProfile = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Info */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-6">
             <Card className="p-6 bg-card border-border">
               <div className="text-center mb-6">
                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -162,34 +272,6 @@ const ClientProfile = () => {
                     />
                   ) : (
                     <p className="text-muted-foreground">{profile?.phone || 'Non renseigné'}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-white mb-2 block">Adresse</Label>
-                  {editMode ? (
-                    <Input
-                      value={formData.address}
-                      onChange={(e) => setFormData({...formData, address: e.target.value})}
-                      className="bg-background border-border text-white"
-                      placeholder="123 Rue Example"
-                    />
-                  ) : (
-                    <p className="text-muted-foreground">{profile?.address || 'Non renseigné'}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-white mb-2 block">Code postal</Label>
-                  {editMode ? (
-                    <Input
-                      value={formData.postal_code}
-                      onChange={(e) => setFormData({...formData, postal_code: e.target.value})}
-                      className="bg-background border-border text-white"
-                      placeholder="75001"
-                    />
-                  ) : (
-                    <p className="text-muted-foreground">{profile?.postal_code || 'Non renseigné'}</p>
                   )}
                 </div>
 
@@ -220,6 +302,159 @@ const ClientProfile = () => {
                   </Button>
                 )}
               </div>
+            </Card>
+
+            {/* Address Book */}
+            <Card className="p-6 bg-card border-border">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-heading font-bold text-white flex items-center">
+                  <MapPin className="w-5 h-5 mr-2 text-primary" />
+                  Carnet d'adresses
+                </h2>
+                <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      className="bg-primary hover:bg-primary/90 text-black"
+                      onClick={() => openAddressDialog()}
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Ajouter
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-card border-border">
+                    <DialogHeader>
+                      <DialogTitle className="text-white">
+                        {editingAddress ? 'Modifier l\'adresse' : 'Nouvelle adresse'}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddressSubmit} className="space-y-4">
+                      <div>
+                        <Label className="text-white">Nom de l'adresse</Label>
+                        <Input
+                          value={addressFormData.label}
+                          onChange={(e) => setAddressFormData({...addressFormData, label: e.target.value})}
+                          className="bg-background border-border text-white"
+                          placeholder="Maison, Bureau, etc."
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white">Adresse</Label>
+                        <Input
+                          value={addressFormData.address}
+                          onChange={(e) => setAddressFormData({...addressFormData, address: e.target.value})}
+                          className="bg-background border-border text-white"
+                          placeholder="123 Rue Example"
+                          required
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-white">Code postal</Label>
+                          <Input
+                            value={addressFormData.postal_code}
+                            onChange={(e) => setAddressFormData({...addressFormData, postal_code: e.target.value})}
+                            className="bg-background border-border text-white"
+                            placeholder="75001"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-white">Ville</Label>
+                          <Input
+                            value={addressFormData.city}
+                            onChange={(e) => setAddressFormData({...addressFormData, city: e.target.value})}
+                            className="bg-background border-border text-white"
+                            placeholder="Paris"
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-white">Téléphone (optionnel)</Label>
+                        <Input
+                          value={addressFormData.phone}
+                          onChange={(e) => setAddressFormData({...addressFormData, phone: e.target.value})}
+                          className="bg-background border-border text-white"
+                          placeholder="06 12 34 56 78"
+                        />
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          checked={addressFormData.is_default}
+                          onCheckedChange={(checked) => setAddressFormData({...addressFormData, is_default: checked})}
+                        />
+                        <Label className="text-white">Adresse par défaut</Label>
+                      </div>
+                      <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-black font-semibold">
+                        {editingAddress ? 'Modifier' : 'Ajouter'}
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              {addresses.length === 0 ? (
+                <div className="text-center py-8">
+                  <MapPin className="w-12 h-12 mx-auto text-muted-foreground mb-2" />
+                  <p className="text-muted-foreground text-sm">Aucune adresse enregistrée</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {addresses.map(addr => (
+                    <div 
+                      key={addr.id} 
+                      className={`p-3 rounded-lg border ${addr.is_default ? 'border-primary bg-primary/5' : 'border-border bg-background'}`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-white font-semibold">{addr.label}</span>
+                            {addr.is_default && (
+                              <Badge className="bg-primary text-black text-xs">Par défaut</Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">{addr.address}</p>
+                          <p className="text-sm text-muted-foreground">{addr.postal_code} {addr.city}</p>
+                          {addr.phone && (
+                            <p className="text-sm text-muted-foreground">{addr.phone}</p>
+                          )}
+                        </div>
+                        <div className="flex space-x-1">
+                          {!addr.is_default && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => setDefaultAddress(addr.id)}
+                              className="hover:bg-primary/10"
+                              title="Définir par défaut"
+                            >
+                              <Star className="w-4 h-4 text-muted-foreground hover:text-primary" />
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openAddressDialog(addr)}
+                            className="hover:bg-primary/10"
+                          >
+                            <Edit className="w-4 h-4 text-primary" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDeleteAddress(addr.id)}
+                            className="hover:bg-destructive/10"
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Card>
           </div>
 
