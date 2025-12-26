@@ -291,12 +291,14 @@ const MenuItem = ({ item }) => {
         </div>
       </Card>
 
-      {/* Dialog for meat selection and supplements */}
+      {/* Dialog for meat selection, boisson and supplements */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="bg-card border-border max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-white text-xl font-heading">
-              {!showSupplements ? 'Choisissez vos viandes' : 'Ajoutez des suppléments'}
+              {!showSupplements 
+                ? (needsMeatSelection() ? 'Choisissez vos viandes' : needsBoissonSelection() ? 'Choisissez votre boisson' : 'Ajoutez des suppléments')
+                : 'Ajoutez des suppléments'}
             </DialogTitle>
           </DialogHeader>
           
@@ -329,29 +331,69 @@ const MenuItem = ({ item }) => {
                 <span className="text-sm text-muted-foreground">
                   {selectedMeats.length} / {getMeatCount()} sélectionnée(s)
                 </span>
+                <Button
+                  onClick={() => {
+                    const meatCount = getMeatCount();
+                    if (selectedMeats.length !== meatCount) {
+                      toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
+                      return;
+                    }
+                    setShowSupplements(true);
+                  }}
+                  className="bg-primary hover:bg-primary/90 text-black font-semibold"
+                  data-testid="next-supplements"
+                >
+                  Suivant
+                </Button>
+              </div>
+            </div>
+          ) : !showSupplements && needsBoissonSelection() ? (
+            <div className="space-y-4">
+              <p className="text-muted-foreground">
+                Sélectionnez votre boisson
+              </p>
+              <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                {BOISSONS.map((boisson) => (
+                  <div
+                    key={boisson}
+                    onClick={() => setSelectedBoisson(boisson)}
+                    className={`flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all ${
+                      selectedBoisson === boisson
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                    data-testid={`boisson-option-${boisson}`}
+                  >
+                    <Checkbox
+                      checked={selectedBoisson === boisson}
+                      className="border-primary"
+                    />
+                    <Label className="text-white cursor-pointer flex-1">{boisson}</Label>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-between items-center pt-4 border-t border-border">
+                <span className="text-sm text-muted-foreground">
+                  {selectedBoisson ? '1 boisson sélectionnée' : 'Aucune boisson'}
+                </span>
                 {canHaveSupplements() ? (
                   <Button
                     onClick={() => {
-                      if (needsMeatSelection()) {
-                        const meatCount = getMeatCount();
-                        if (selectedMeats.length !== meatCount) {
-                          toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
-                          return;
-                        }
+                      if (!selectedBoisson) {
+                        toast.error('Veuillez sélectionner une boisson');
+                        return;
                       }
                       setShowSupplements(true);
                     }}
                     className="bg-primary hover:bg-primary/90 text-black font-semibold"
-                    data-testid="next-supplements"
                   >
                     Suivant
                   </Button>
                 ) : (
                   <Button
                     onClick={confirmSelection}
-                    disabled={selectedMeats.length !== getMeatCount()}
+                    disabled={!selectedBoisson}
                     className="bg-primary hover:bg-primary/90 text-black font-semibold"
-                    data-testid="confirm-meat-selection"
                   >
                     Ajouter au panier
                   </Button>
