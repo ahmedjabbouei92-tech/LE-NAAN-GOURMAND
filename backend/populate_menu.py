@@ -281,13 +281,13 @@ async def populate_menu():
         "id": "restaurant_settings",
         "restaurant_open": True,
         "opening_hours": {
-            "monday": {"open": "11:00", "close": "23:00"},
-            "tuesday": {"open": "11:00", "close": "23:00"},
-            "wednesday": {"open": "11:00", "close": "23:00"},
-            "thursday": {"open": "11:00", "close": "23:00"},
-            "friday": {"open": "11:00", "close": "00:00"},
-            "saturday": {"open": "11:00", "close": "00:00"},
-            "sunday": {"open": "11:00", "close": "23:00"}
+            "monday": {"open": "11:30", "close": "01:00"},
+            "tuesday": {"open": "11:30", "close": "01:00"},
+            "wednesday": {"open": "11:30", "close": "01:00"},
+            "thursday": {"open": "11:30", "close": "01:00"},
+            "friday": {"open": "11:30", "close": "01:00"},
+            "saturday": {"open": "11:30", "close": "01:00"},
+            "sunday": {"open": "11:30", "close": "01:00"}
         },
         "delivery_start_hour": 18,
         "delivery_end_hour": 0,
