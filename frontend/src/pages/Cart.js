@@ -8,8 +8,9 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { Minus, Plus, Trash2, ShoppingBag, Truck, AlertCircle } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, Truck, AlertCircle, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -20,6 +21,8 @@ const Cart = () => {
   const { cart, updateQuantity, updateNotes, removeFromCart, getTotal, clearCart } = useCart();
   const [deliveryType, setDeliveryType] = useState('click_collect');
   const [deliveryInfo, setDeliveryInfo] = useState(null);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
   const [customerInfo, setCustomerInfo] = useState({
     name: '',
     phone: '',
@@ -29,6 +32,7 @@ const Cart = () => {
     notes: ''
   });
   const [loading, setLoading] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     fetchDeliveryInfo();
@@ -37,8 +41,10 @@ const Cart = () => {
     const clientUser = localStorage.getItem('client_user');
     const clientToken = localStorage.getItem('client_token');
     if (clientUser && clientToken) {
+      setIsLoggedIn(true);
       const user = JSON.parse(clientUser);
       fetchClientProfile(clientToken, user);
+      fetchSavedAddresses(clientToken);
     }
   }, []);
 
@@ -57,6 +63,49 @@ const Cart = () => {
       });
     } catch (error) {
       console.error('Erreur:', error);
+    }
+  };
+
+  const fetchSavedAddresses = async (token) => {
+    try {
+      const res = await axios.get(`${API}/client/addresses`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setSavedAddresses(res.data);
+      // Set default address if available
+      const defaultAddr = res.data.find(a => a.is_default);
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr.id);
+        setCustomerInfo(prev => ({
+          ...prev,
+          address: defaultAddr.address,
+          postalCode: defaultAddr.postal_code,
+          phone: defaultAddr.phone || prev.phone
+        }));
+      }
+    } catch (error) {
+      console.error('Erreur:', error);
+    }
+  };
+
+  const handleAddressSelect = (addressId) => {
+    setSelectedAddressId(addressId);
+    if (addressId === 'new') {
+      setCustomerInfo(prev => ({
+        ...prev,
+        address: '',
+        postalCode: ''
+      }));
+    } else {
+      const addr = savedAddresses.find(a => a.id === addressId);
+      if (addr) {
+        setCustomerInfo(prev => ({
+          ...prev,
+          address: addr.address,
+          postalCode: addr.postal_code,
+          phone: addr.phone || prev.phone
+        }));
+      }
     }
   };
 
