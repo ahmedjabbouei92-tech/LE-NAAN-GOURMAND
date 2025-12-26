@@ -294,15 +294,47 @@ const MenuItem = ({ item }) => {
                   </div>
                 ))}
               </div>
+              <div className="flex justify-between pt-4 border-t border-border">
+                <Button onClick={handleBack} variant="outline" className="border-border text-white"><ArrowLeft className="w-4 h-4 mr-2" />Retour</Button>
+                <Button onClick={handleNext} className="bg-primary hover:bg-primary/90 text-black font-semibold ml-auto">Suivant</Button>
+              </div>
+            </div>
+          )}
+
+          {/* Étape Boisson Optionnelle (2€) */}
+          {currentStep === 'boisson_option' && (
+            <div className="space-y-4">
+              <div className="p-3 bg-card border border-primary/30 rounded-lg">
+                <p className="text-sm text-primary font-semibold">🥤 Boisson (Optionnel)</p>
+                <p className="text-xs text-muted-foreground">+2.00€ par boisson</p>
+              </div>
+              <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                <div onClick={() => setSelectedBoisson('')}
+                  className={`flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all ${!selectedBoisson ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'}`}>
+                  <Checkbox checked={!selectedBoisson} className="border-primary" />
+                  <Label className="text-white cursor-pointer flex-1">Pas de boisson</Label>
+                </div>
+                {BOISSONS.map((boisson) => (
+                  <div key={boisson} onClick={() => setSelectedBoisson(boisson)}
+                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${selectedBoisson === boisson ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'}`}>
+                    <div className="flex items-center space-x-2 flex-1">
+                      <Checkbox checked={selectedBoisson === boisson} className="border-primary" />
+                      <Label className="text-white cursor-pointer">{boisson}</Label>
+                    </div>
+                    <span className="text-primary font-semibold">+2.00€</span>
+                  </div>
+                ))}
+              </div>
               <div className="pt-4 border-t border-border space-y-3">
                 <div className="flex justify-between text-sm"><span className="text-white">Prix de base:</span><span className="text-white">{item.price.toFixed(2)}€</span></div>
-                {(selectedSauces.length > 0 || selectedSupplements.length > 0) && (
+                {(selectedSauces.length > 0 || selectedSupplements.length > 0 || selectedBoisson) && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Suppléments:</span>
                     <span className="text-primary">+{(() => {
                       let price = Math.max(0, selectedSauces.length - 2) * 0.50;
                       if (selectedSauces.includes('Sauce Fromagère')) price += 1.50;
                       price += selectedSupplements.reduce((sum, s) => sum + s.price, 0);
+                      if (selectedBoisson) price += 2.00;
                       return price.toFixed(2);
                     })()}€</span>
                   </div>
@@ -312,6 +344,7 @@ const MenuItem = ({ item }) => {
                     let price = item.price + Math.max(0, selectedSauces.length - 2) * 0.50;
                     if (selectedSauces.includes('Sauce Fromagère')) price += 1.50;
                     price += selectedSupplements.reduce((sum, s) => sum + s.price, 0);
+                    if (selectedBoisson) price += 2.00;
                     return price.toFixed(2);
                   })()}€</span>
                 </div>
