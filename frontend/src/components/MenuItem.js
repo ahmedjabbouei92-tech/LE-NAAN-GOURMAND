@@ -132,7 +132,13 @@ const MenuItem = ({ item }) => {
       saucePrice += 1.50;
     }
     
-    const totalPrice = item.price + saucePrice + supplementPrice;
+    // Ajouter 2€ pour boisson optionnelle si sélectionnée (sauf si menu avec boisson incluse)
+    let boissonPrice = 0;
+    if (selectedBoisson && !needsBoissonSelection()) {
+      boissonPrice = 2.00;
+    }
+    
+    const totalPrice = item.price + saucePrice + supplementPrice + boissonPrice;
 
     const itemWithExtras = {
       ...item,
