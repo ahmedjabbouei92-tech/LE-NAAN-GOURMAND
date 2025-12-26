@@ -37,13 +37,7 @@ const BOISSONS = [
 ];
 
 const SUPPLEMENTS = [
-  { name: 'Fromage Cheddar', price: 1.50 },
-  { name: 'Fromage Raclette', price: 1.50 },
-  { name: 'Bacon', price: 1.50 },
-  { name: 'Œuf', price: 1.50 },
-  { name: 'Galette de Pomme de Terre', price: 1.50 },
-  { name: 'Oignons Frits', price: 1.50 },
-  { name: 'Sauce Fromagère', price: 1.50 },
+  // Sauces en premier (2 premières gratuites)
   { name: 'Sauce Algérienne', price: 0.00 },
   { name: 'Sauce Andalouse', price: 0.00 },
   { name: 'Sauce Samouraï', price: 0.00 },
@@ -55,6 +49,14 @@ const SUPPLEMENTS = [
   { name: 'Sauce Mayonnaise', price: 0.00 },
   { name: 'Sauce Chili Thaï', price: 0.00 },
   { name: 'Sauce Brésil', price: 0.00 },
+  { name: 'Sauce Fromagère', price: 1.50 },
+  // Suppléments ensuite
+  { name: 'Fromage Cheddar', price: 1.50 },
+  { name: 'Fromage Raclette', price: 1.50 },
+  { name: 'Bacon', price: 1.50 },
+  { name: 'Œuf', price: 1.50 },
+  { name: 'Galette de Pomme de Terre', price: 1.50 },
+  { name: 'Oignons Frits', price: 1.50 },
 ];
 
 const MenuItem = ({ item }) => {
