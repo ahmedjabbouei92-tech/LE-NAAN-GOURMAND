@@ -411,39 +411,71 @@ const MenuItem = ({ item }) => {
               <p className="text-muted-foreground">
                 Sélectionnez vos suppléments (optionnel)
               </p>
-              <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
-                <p className="text-sm text-primary font-semibold">🎁 Sauces: 2 premières gratuites !</p>
-                <p className="text-xs text-muted-foreground">À partir de la 3ème sauce: +0.50€ par sauce</p>
-              </div>
-              <div className="space-y-2 max-h-[400px] overflow-y-auto">
-                {SUPPLEMENTS.map((supplement) => (
-                  <div
-                    key={supplement.name}
-                    onClick={() => handleSupplementToggle(supplement)}
-                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
-                      selectedSupplements.find(s => s.name === supplement.name)
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                    data-testid={`supplement-option-${supplement.name}`}
-                  >
-                    <div className="flex items-center space-x-2 flex-1">
-                      <Checkbox
-                        checked={selectedSupplements.find(s => s.name === supplement.name)}
-                        className="border-primary"
-                      />
-                      <Label className="text-white cursor-pointer">{supplement.name}</Label>
+              
+              {/* Section Sauces */}
+              <div className="space-y-3">
+                <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                  <p className="text-sm text-primary font-semibold">🌶️ Sauces</p>
+                  <p className="text-xs text-muted-foreground">2 premières gratuites, puis +0.50€ par sauce</p>
+                </div>
+                <div className="space-y-2 max-h-[250px] overflow-y-auto">
+                  {SUPPLEMENTS.filter(s => s.name.includes('Sauce')).map((supplement) => (
+                    <div
+                      key={supplement.name}
+                      onClick={() => handleSupplementToggle(supplement)}
+                      className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                        selectedSupplements.find(s => s.name === supplement.name)
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      data-testid={`supplement-option-${supplement.name}`}
+                    >
+                      <div className="flex items-center space-x-2 flex-1">
+                        <Checkbox
+                          checked={selectedSupplements.find(s => s.name === supplement.name)}
+                          className="border-primary"
+                        />
+                        <Label className="text-white cursor-pointer">{supplement.name}</Label>
+                      </div>
+                      <span className="text-primary font-semibold">
+                        {supplement.price > 0 ? `${supplement.price.toFixed(2)}€` : '🎁'}
+                      </span>
                     </div>
-                    <span className="text-primary font-semibold">
-                      {supplement.name.includes('Sauce') 
-                        ? '🎁' 
-                        : supplement.price === 0 
-                          ? 'Gratuit' 
-                          : `+${supplement.price.toFixed(2)}€`
-                      }
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+
+              {/* Section Suppléments */}
+              <div className="space-y-3">
+                <div className="p-3 bg-card border border-border rounded-lg">
+                  <p className="text-sm text-white font-semibold">🧀 Suppléments</p>
+                  <p className="text-xs text-muted-foreground">1.50€ par supplément</p>
+                </div>
+                <div className="space-y-2 max-h-[250px] overflow-y-auto">
+                  {SUPPLEMENTS.filter(s => !s.name.includes('Sauce')).map((supplement) => (
+                    <div
+                      key={supplement.name}
+                      onClick={() => handleSupplementToggle(supplement)}
+                      className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                        selectedSupplements.find(s => s.name === supplement.name)
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      data-testid={`supplement-option-${supplement.name}`}
+                    >
+                      <div className="flex items-center space-x-2 flex-1">
+                        <Checkbox
+                          checked={selectedSupplements.find(s => s.name === supplement.name)}
+                          className="border-primary"
+                        />
+                        <Label className="text-white cursor-pointer">{supplement.name}</Label>
+                      </div>
+                      <span className="text-primary font-semibold">
+                        +{supplement.price.toFixed(2)}€
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="pt-4 border-t border-border space-y-3">
                 <div className="flex justify-between">
