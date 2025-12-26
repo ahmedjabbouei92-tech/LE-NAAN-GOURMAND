@@ -22,13 +22,13 @@ const VIANDES = [
 ];
 
 const SUPPLEMENTS = [
-  { name: 'Fromage Cheddar', price: 0.50 },
-  { name: 'Fromage Raclette', price: 0.50 },
-  { name: 'Bacon', price: 1.00 },
-  { name: 'Œuf', price: 0.50 },
-  { name: 'Galette de Pomme de Terre', price: 0.50 },
-  { name: 'Oignons Frits', price: 0.50 },
-  { name: 'Sauce Fromagère', price: 0.50 },
+  { name: 'Fromage Cheddar', price: 1.50 },
+  { name: 'Fromage Raclette', price: 1.50 },
+  { name: 'Bacon', price: 1.50 },
+  { name: 'Œuf', price: 1.50 },
+  { name: 'Galette de Pomme de Terre', price: 1.50 },
+  { name: 'Oignons Frits', price: 1.50 },
+  { name: 'Sauce Fromagère', price: 1.50 },
   { name: 'Sauce Algérienne', price: 0.00 },
   { name: 'Sauce Samouraï', price: 0.00 },
   { name: 'Sauce Barbecue', price: 0.00 },
