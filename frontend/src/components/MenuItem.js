@@ -166,7 +166,9 @@ const MenuItem = ({ item }) => {
     if (currentStep === 'meats') return 'Choisissez vos viandes';
     if (currentStep === 'boisson') return 'Choisissez votre boisson';
     if (currentStep === 'sauces') return 'Choisissez vos sauces';
-    return 'Choisissez vos suppléments';
+    if (currentStep === 'supplements') return 'Choisissez vos suppléments';
+    if (currentStep === 'boisson_option') return 'Ajouter une boisson ?';
+    return 'Personnalisation';
   };
 
   return (
