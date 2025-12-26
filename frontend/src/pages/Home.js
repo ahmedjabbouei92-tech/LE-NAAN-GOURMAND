@@ -80,6 +80,9 @@ const Home = () => {
           {/* Delivery Info */}
           {deliveryInfo && (
             <div className="glass p-4 rounded-xl inline-block mb-8" data-testid="delivery-info">
+              <p className="text-sm text-white mb-2">
+                <span className="text-primary font-semibold">🕐 Horaires:</span> 11h30 - 01h00
+              </p>
               <p className="text-sm text-white">
                 {deliveryInfo.delivery_available ? (
                   <span className="text-primary font-semibold">✓ Livraison disponible</span>
