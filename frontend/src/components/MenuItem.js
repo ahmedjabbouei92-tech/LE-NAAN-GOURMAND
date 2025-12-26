@@ -21,6 +21,22 @@ const VIANDES = [
   'Oriental'
 ];
 
+const SUPPLEMENTS = [
+  { name: 'Fromage Cheddar', price: 0.50 },
+  { name: 'Fromage Raclette', price: 0.50 },
+  { name: 'Bacon', price: 1.00 },
+  { name: 'Œuf', price: 0.50 },
+  { name: 'Galette de Pomme de Terre', price: 0.50 },
+  { name: 'Oignons Frits', price: 0.50 },
+  { name: 'Sauce Fromagère', price: 0.50 },
+  { name: 'Sauce Algérienne', price: 0.00 },
+  { name: 'Sauce Samouraï', price: 0.00 },
+  { name: 'Sauce Barbecue', price: 0.00 },
+  { name: 'Sauce Curry', price: 0.00 },
+  { name: 'Sauce Blanche', price: 0.00 },
+  { name: 'Sauce Harissa', price: 0.00 },
+];
+
 const MenuItem = ({ item }) => {
   const { addToCart } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
