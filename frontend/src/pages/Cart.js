@@ -32,7 +32,33 @@ const Cart = () => {
 
   useEffect(() => {
     fetchDeliveryInfo();
+    
+    // Pre-fill customer info if logged in
+    const clientUser = localStorage.getItem('client_user');
+    const clientToken = localStorage.getItem('client_token');
+    if (clientUser && clientToken) {
+      const user = JSON.parse(clientUser);
+      fetchClientProfile(clientToken, user);
+    }
   }, []);
+
+  const fetchClientProfile = async (token, user) => {
+    try {
+      const res = await axios.get(`${API}/client/profile`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCustomerInfo({
+        name: res.data.name || user.name,
+        phone: res.data.phone || '',
+        email: res.data.email || user.email,
+        address: res.data.address || '',
+        postalCode: res.data.postal_code || '',
+        notes: ''
+      });
+    } catch (error) {
+      console.error('Erreur:', error);
+    }
+  };
 
   const fetchDeliveryInfo = async () => {
     try {
