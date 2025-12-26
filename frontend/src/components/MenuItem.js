@@ -30,11 +30,14 @@ const SUPPLEMENTS = [
   { name: 'Oignons Frits', price: 1.50 },
   { name: 'Sauce Fromagère', price: 1.50 },
   { name: 'Sauce Algérienne', price: 0.00 },
+  { name: 'Sauce Andalouse', price: 0.00 },
   { name: 'Sauce Samouraï', price: 0.00 },
   { name: 'Sauce Barbecue', price: 0.00 },
   { name: 'Sauce Curry', price: 0.00 },
   { name: 'Sauce Blanche', price: 0.00 },
   { name: 'Sauce Harissa', price: 0.00 },
+  { name: 'Sauce Ketchup', price: 0.00 },
+  { name: 'Sauce Mayonnaise', price: 0.00 },
 ];
 
 const MenuItem = ({ item }) => {
