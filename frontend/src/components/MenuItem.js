@@ -41,6 +41,8 @@ const MenuItem = ({ item }) => {
   const { addToCart } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMeats, setSelectedMeats] = useState([]);
+  const [selectedSupplements, setSelectedSupplements] = useState([]);
+  const [showSupplements, setShowSupplements] = useState(false);
 
   // Détecter si l'article nécessite une sélection de viande
   const needsMeatSelection = () => {
@@ -48,6 +50,19 @@ const MenuItem = ({ item }) => {
     return (
       (name.includes('tacos') || name.includes('bowl') || name.includes('assiette')) &&
       (name.includes('simple') || name.includes('caprice') || name.includes('royal'))
+    );
+  };
+
+  // Détecter si l'article peut avoir des suppléments
+  const canHaveSupplements = () => {
+    const name = item.name.toLowerCase();
+    return (
+      name.includes('tacos') || 
+      name.includes('burger') || 
+      name.includes('sandwich') ||
+      name.includes('bowl') ||
+      name.includes('assiette') ||
+      name.includes('naan')
     );
   };
 
