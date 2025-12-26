@@ -413,7 +413,9 @@ async def create_client_address(address_data: AddressCreate, current_user: User 
     doc['created_at'] = doc['created_at'].isoformat()
     await db.addresses.insert_one(doc)
     
-    return {"message": "Adresse ajoutée", "address": doc}
+    # Return without _id
+    del doc['_id'] if '_id' in doc else None
+    return {"message": "Adresse ajoutée", "id": doc['id']}
 
 @api_router.put("/client/addresses/{address_id}")
 async def update_client_address(address_id: str, address_data: AddressCreate, current_user: User = Depends(get_current_user)):
