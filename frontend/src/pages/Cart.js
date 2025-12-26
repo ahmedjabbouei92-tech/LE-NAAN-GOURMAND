@@ -173,7 +173,17 @@ const Cart = () => {
                     {item.selectedMeats && (
                       <p className="text-sm text-primary mt-1">🥩 {item.selectedMeats.join(', ')}</p>
                     )}
-                    <p className="text-primary font-bold" data-testid="cart-item-price">{item.price.toFixed(2)}€</p>
+                    {item.selectedSupplements && item.selectedSupplements.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        <p className="text-xs text-muted-foreground font-semibold">Suppléments:</p>
+                        {item.selectedSupplements.map((supp, idx) => (
+                          <p key={idx} className="text-xs text-primary">
+                            + {supp.name} {supp.price > 0 && `(${supp.price.toFixed(2)}€)`}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-primary font-bold mt-2" data-testid="cart-item-price">{item.price.toFixed(2)}€</p>
                   </div>
                   <Button
                     variant="ghost"
