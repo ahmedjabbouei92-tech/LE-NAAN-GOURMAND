@@ -105,6 +105,26 @@ const AdminMenu = () => {
     }
   };
 
+  const toggleAvailability = async (item) => {
+    try {
+      await axios.put(
+        `${API}/admin/menu/items/${item.id}`,
+        { 
+          name: item.name,
+          description: item.description || '',
+          price: item.price,
+          category_id: item.category_id,
+          available: !item.available 
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success(item.available ? 'Article désactivé' : 'Article activé');
+      fetchData();
+    } catch (error) {
+      toast.error('Erreur lors de la mise à jour');
+    }
+  };
+
   return (
     <AdminLayout>
       <div data-testid="admin-menu-page">
