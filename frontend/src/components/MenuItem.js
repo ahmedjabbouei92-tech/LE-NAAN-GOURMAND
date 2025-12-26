@@ -61,6 +61,26 @@ const MenuItem = ({ item }) => {
   // Détecter si l'article peut avoir des suppléments
   const canHaveSupplements = () => {
     const name = item.name.toLowerCase();
+    
+    // Exclure uniquement les accompagnements simples qui ne peuvent pas avoir de suppléments
+    const excludedItems = [
+      'frites classic',
+      'stick mozza',
+      'nuggets',
+      'oignon rings',
+      'wings',
+      'camembert',
+      'cheese naan'
+    ];
+    
+    // Vérifier si l'article est dans la liste d'exclusion
+    for (const excluded of excludedItems) {
+      if (name === excluded || name.startsWith(excluded + ' x')) {
+        return false;
+      }
+    }
+    
+    // Tous les autres articles peuvent avoir des suppléments
     return (
       name.includes('tacos') || 
       name.includes('burger') || 
@@ -75,7 +95,20 @@ const MenuItem = ({ item }) => {
       name.includes('palmer') ||
       name.includes('raclette') ||
       name.includes('normand') ||
-      name.includes('suprême')
+      name.includes('suprême') ||
+      name.includes('cordon bleu') ||
+      name.includes('tenders') ||
+      name.includes('steak') ||
+      name.includes('escalope') ||
+      name.includes('kebab') ||
+      name.includes('merguez') ||
+      name.includes('végétarien') ||
+      name.includes('gourmand') ||
+      name.includes('cheese') ||
+      name.includes('chicken') ||
+      name.includes('végé') ||
+      name.includes('bacon') ||
+      name.includes('frites cheddar') // Frites avec garniture peuvent avoir des suppléments
     );
   };
 
