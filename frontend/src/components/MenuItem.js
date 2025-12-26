@@ -284,8 +284,8 @@ const MenuItem = ({ item }) => {
                 Sélectionnez vos suppléments (optionnel)
               </p>
               <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
-                <p className="text-sm text-primary font-semibold">🎁 Sauces: 3 premières gratuites !</p>
-                <p className="text-xs text-muted-foreground">À partir de la 4ème sauce: +0.50€ par sauce</p>
+                <p className="text-sm text-primary font-semibold">🎁 Sauces: 2 premières gratuites !</p>
+                <p className="text-xs text-muted-foreground">À partir de la 3ème sauce: +0.50€ par sauce</p>
               </div>
               <div className="space-y-2 max-h-[400px] overflow-y-auto">
                 {SUPPLEMENTS.map((supplement) => (
