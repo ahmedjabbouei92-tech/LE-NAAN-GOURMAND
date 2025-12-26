@@ -222,14 +222,23 @@ const AdminMenu = () => {
         {/* Menu Items */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredItems.map(item => (
-            <Card key={item.id} className="p-6 bg-card border-border" data-testid={`menu-item-card-${item.id}`}>
+            <Card key={item.id} className={`p-6 bg-card border-border ${!item.available ? 'opacity-60' : ''}`} data-testid={`menu-item-card-${item.id}`}>
               <div className="flex justify-between items-start mb-4">
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-white mb-1">{item.name}</h3>
                   <p className="text-sm text-muted-foreground mb-2">{item.description}</p>
                   <p className="text-xl font-bold text-primary">{item.price.toFixed(2)}€</p>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex space-x-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => toggleAvailability(item)}
+                    className={`hover:bg-primary/10 ${item.available ? 'text-primary' : 'text-muted-foreground'}`}
+                    title={item.available ? 'Désactiver' : 'Activer'}
+                  >
+                    <Power className="w-4 h-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -248,10 +257,16 @@ const AdminMenu = () => {
                   </Button>
                 </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <div className={`w-2 h-2 rounded-full ${item.available ? 'bg-primary' : 'bg-muted-foreground'}`} />
-                <span className="text-sm text-muted-foreground">
-                  {item.available ? 'Disponible' : 'Indisponible'}
+              <div 
+                className="flex items-center space-x-2 cursor-pointer hover:opacity-80" 
+                onClick={() => toggleAvailability(item)}
+              >
+                <Switch
+                  checked={item.available}
+                  onCheckedChange={() => toggleAvailability(item)}
+                />
+                <span className={`text-sm font-medium ${item.available ? 'text-primary' : 'text-muted-foreground'}`}>
+                  {item.available ? '✓ Disponible' : '✗ Indisponible'}
                 </span>
               </div>
             </Card>
