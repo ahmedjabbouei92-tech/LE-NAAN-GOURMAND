@@ -376,6 +376,115 @@ async def get_client_orders(current_user: User = Depends(get_current_user)):
     
     return orders
 
+# ==================== ADDRESS BOOK ROUTES ====================
+
+@api_router.get("/client/addresses")
+async def get_client_addresses(current_user: User = Depends(get_current_user)):
+    addresses = await db.addresses.find(
+        {"user_id": current_user.id},
+        {"_id": 0}
+    ).sort("is_default", -1).to_list(50)
+    return addresses
+
+@api_router.post("/client/addresses")
+async def create_client_address(address_data: AddressCreate, current_user: User = Depends(get_current_user)):
+    # If this is the default address, unset other defaults
+    if address_data.is_default:
+        await db.addresses.update_many(
+            {"user_id": current_user.id},
+            {"$set": {"is_default": False}}
+        )
+    
+    # Check if this is the first address (make it default)
+    existing_count = await db.addresses.count_documents({"user_id": current_user.id})
+    is_first = existing_count == 0
+    
+    address = Address(
+        user_id=current_user.id,
+        label=address_data.label,
+        address=address_data.address,
+        postal_code=address_data.postal_code,
+        city=address_data.city,
+        phone=address_data.phone,
+        is_default=address_data.is_default or is_first
+    )
+    
+    doc = address.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.addresses.insert_one(doc)
+    
+    return {"message": "Adresse ajoutée", "address": doc}
+
+@api_router.put("/client/addresses/{address_id}")
+async def update_client_address(address_id: str, address_data: AddressCreate, current_user: User = Depends(get_current_user)):
+    # Verify ownership
+    existing = await db.addresses.find_one({"id": address_id, "user_id": current_user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Adresse non trouvée")
+    
+    # If setting as default, unset others
+    if address_data.is_default:
+        await db.addresses.update_many(
+            {"user_id": current_user.id, "id": {"$ne": address_id}},
+            {"$set": {"is_default": False}}
+        )
+    
+    await db.addresses.update_one(
+        {"id": address_id},
+        {"$set": {
+            "label": address_data.label,
+            "address": address_data.address,
+            "postal_code": address_data.postal_code,
+            "city": address_data.city,
+            "phone": address_data.phone,
+            "is_default": address_data.is_default
+        }}
+    )
+    
+    updated = await db.addresses.find_one({"id": address_id}, {"_id": 0})
+    return updated
+
+@api_router.delete("/client/addresses/{address_id}")
+async def delete_client_address(address_id: str, current_user: User = Depends(get_current_user)):
+    # Verify ownership
+    existing = await db.addresses.find_one({"id": address_id, "user_id": current_user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Adresse non trouvée")
+    
+    await db.addresses.delete_one({"id": address_id})
+    
+    # If deleted was default, set another as default
+    if existing.get('is_default'):
+        first_address = await db.addresses.find_one({"user_id": current_user.id}, {"_id": 0})
+        if first_address:
+            await db.addresses.update_one(
+                {"id": first_address['id']},
+                {"$set": {"is_default": True}}
+            )
+    
+    return {"message": "Adresse supprimée"}
+
+@api_router.put("/client/addresses/{address_id}/default")
+async def set_default_address(address_id: str, current_user: User = Depends(get_current_user)):
+    # Verify ownership
+    existing = await db.addresses.find_one({"id": address_id, "user_id": current_user.id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Adresse non trouvée")
+    
+    # Unset all defaults
+    await db.addresses.update_many(
+        {"user_id": current_user.id},
+        {"$set": {"is_default": False}}
+    )
+    
+    # Set this one as default
+    await db.addresses.update_one(
+        {"id": address_id},
+        {"$set": {"is_default": True}}
+    )
+    
+    return {"message": "Adresse par défaut mise à jour"}
+
 # ==================== PUBLIC ROUTES ====================
 
 @api_router.get("/menu/categories", response_model=List[Category])
