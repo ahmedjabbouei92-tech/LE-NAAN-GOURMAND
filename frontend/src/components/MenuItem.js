@@ -194,6 +194,12 @@ const MenuItem = ({ item }) => {
       }
     }
 
+    // Check boisson selection if needed
+    if (needsBoissonSelection() && !selectedBoisson) {
+      toast.error('Veuillez sélectionner une boisson');
+      return;
+    }
+
     // Calculate supplements price with sauce rule (2 first sauces free, then 0.50€ each)
     const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
     const otherSupplements = selectedSupplements.filter(s => !s.name.includes('Sauce'));
@@ -212,6 +218,7 @@ const MenuItem = ({ item }) => {
       price: totalPrice,
       originalPrice: item.price,
       selectedMeats: selectedMeats.length > 0 ? selectedMeats : null,
+      selectedBoisson: selectedBoisson || null,
       selectedSupplements: selectedSupplements.length > 0 ? selectedSupplements : null,
       saucesCount: sauces.length,
       displayName: selectedMeats.length > 0 
@@ -229,6 +236,7 @@ const MenuItem = ({ item }) => {
     });
     setIsDialogOpen(false);
     setSelectedMeats([]);
+    setSelectedBoisson('');
     setSelectedSupplements([]);
     setShowSupplements(false);
   };
