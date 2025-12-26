@@ -196,6 +196,53 @@ def is_delivery_available() -> bool:
         return True
     return False
 
+async def is_restaurant_open() -> bool:
+    """Check if restaurant is open based on configured hours"""
+    settings = await db.settings.find_one({"id": "restaurant_settings"}, {"_id": 0})
+    if not settings or not settings.get("restaurant_open"):
+        return False
+    
+    now = datetime.now()
+    day_name = now.strftime("%A").lower()
+    # Convert French to English day names
+    day_map = {
+        "lundi": "monday", "mardi": "tuesday", "mercredi": "wednesday",
+        "jeudi": "thursday", "vendredi": "friday", "samedi": "saturday",
+        "dimanche": "sunday"
+    }
+    
+    # Get English day name
+    weekday = now.strftime("%A").lower()
+    if weekday not in settings.get("opening_hours", {}):
+        weekday = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"][now.weekday()]
+    
+    hours = settings.get("opening_hours", {}).get(weekday)
+    if not hours:
+        return True  # If no hours configured, assume open
+    
+    open_time = hours.get("open", "00:00")
+    close_time = hours.get("close", "23:59")
+    
+    # Parse times
+    open_hour, open_minute = map(int, open_time.split(":"))
+    close_hour, close_minute = map(int, close_time.split(":"))
+    
+    current_time = now.hour * 60 + now.minute
+    open_minutes = open_hour * 60 + open_minute
+    close_minutes = close_hour * 60 + close_minute
+    
+    # Handle overnight closing (e.g., open until 01:00)
+    if close_hour < open_hour or (close_hour == 1 and open_hour > 1):
+        # Restaurant closes after midnight
+        if current_time >= open_minutes or current_time <= close_minutes:
+            return True
+    else:
+        # Normal hours (same day)
+        if open_minutes <= current_time <= close_minutes:
+            return True
+    
+    return False
+
 # ==================== AUTH ROUTES ====================
 
 @api_router.post("/auth/register")
