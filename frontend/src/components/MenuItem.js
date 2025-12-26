@@ -122,8 +122,17 @@ const MenuItem = ({ item }) => {
       }
     }
 
-    // Calculate total price with supplements
-    const supplementsTotal = selectedSupplements.reduce((sum, s) => sum + s.price, 0);
+    // Calculate supplements price with sauce rule (3 first sauces free, then 0.50€ each)
+    const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
+    const otherSupplements = selectedSupplements.filter(s => !s.name.includes('Sauce'));
+    
+    let supplementsTotal = otherSupplements.reduce((sum, s) => sum + s.price, 0);
+    
+    // First 3 sauces are free, then 0.50€ each
+    if (sauces.length > 3) {
+      supplementsTotal += (sauces.length - 3) * 0.50;
+    }
+    
     const totalPrice = item.price + supplementsTotal;
 
     const itemWithExtras = {
@@ -132,6 +141,7 @@ const MenuItem = ({ item }) => {
       originalPrice: item.price,
       selectedMeats: selectedMeats.length > 0 ? selectedMeats : null,
       selectedSupplements: selectedSupplements.length > 0 ? selectedSupplements : null,
+      saucesCount: sauces.length,
       displayName: selectedMeats.length > 0 
         ? `${item.name} (${selectedMeats.join(', ')})`
         : item.name
