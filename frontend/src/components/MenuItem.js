@@ -67,7 +67,15 @@ const MenuItem = ({ item }) => {
       name.includes('sandwich') ||
       name.includes('bowl') ||
       name.includes('assiette') ||
-      name.includes('naan')
+      name.includes('naan') ||
+      name.includes('tandoori') ||
+      name.includes('tikka') ||
+      name.includes('oriental') ||
+      name.includes('kefta') ||
+      name.includes('palmer') ||
+      name.includes('raclette') ||
+      name.includes('normand') ||
+      name.includes('suprême')
     );
   };
 
