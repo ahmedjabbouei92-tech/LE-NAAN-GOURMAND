@@ -490,7 +490,7 @@ const MenuItem = ({ item }) => {
                   </span>
                 </div>
                 <div className="flex space-x-2">
-                  {needsMeatSelection() && (
+                  {(needsMeatSelection() || needsBoissonSelection()) && (
                     <Button
                       onClick={() => setShowSupplements(false)}
                       variant="outline"
