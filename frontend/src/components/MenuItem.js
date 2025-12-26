@@ -88,9 +88,18 @@ const MenuItem = ({ item }) => {
     }
   };
 
+  const handleSupplementToggle = (supplement) => {
+    if (selectedSupplements.find(s => s.name === supplement.name)) {
+      setSelectedSupplements(selectedSupplements.filter(s => s.name !== supplement.name));
+    } else {
+      setSelectedSupplements([...selectedSupplements, supplement]);
+    }
+  };
+
   const handleAddToCart = () => {
-    if (needsMeatSelection()) {
+    if (needsMeatSelection() || canHaveSupplements()) {
       setIsDialogOpen(true);
+      setShowSupplements(false);
     } else {
       addToCart(item);
       toast.success(`${item.name} ajouté au panier`, {
@@ -104,19 +113,31 @@ const MenuItem = ({ item }) => {
   };
 
   const confirmSelection = () => {
-    const meatCount = getMeatCount();
-    if (selectedMeats.length !== meatCount) {
-      toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
-      return;
+    // Check meat selection if needed
+    if (needsMeatSelection()) {
+      const meatCount = getMeatCount();
+      if (selectedMeats.length !== meatCount) {
+        toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
+        return;
+      }
     }
 
-    const itemWithMeats = {
+    // Calculate total price with supplements
+    const supplementsTotal = selectedSupplements.reduce((sum, s) => sum + s.price, 0);
+    const totalPrice = item.price + supplementsTotal;
+
+    const itemWithExtras = {
       ...item,
-      selectedMeats: selectedMeats,
-      displayName: `${item.name} (${selectedMeats.join(', ')})`
+      price: totalPrice,
+      originalPrice: item.price,
+      selectedMeats: selectedMeats.length > 0 ? selectedMeats : null,
+      selectedSupplements: selectedSupplements.length > 0 ? selectedSupplements : null,
+      displayName: selectedMeats.length > 0 
+        ? `${item.name} (${selectedMeats.join(', ')})`
+        : item.name
     };
 
-    addToCart(itemWithMeats);
+    addToCart(itemWithExtras);
     toast.success(`${item.name} ajouté au panier`, {
       style: {
         background: '#1A1A1A',
@@ -126,6 +147,8 @@ const MenuItem = ({ item }) => {
     });
     setIsDialogOpen(false);
     setSelectedMeats([]);
+    setSelectedSupplements([]);
+    setShowSupplements(false);
   };
 
   return (
