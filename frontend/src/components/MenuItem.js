@@ -82,12 +82,7 @@ const MenuItem = ({ item }) => {
   };
 
   const handleAddToCart = () => {
-    if (!canHaveSupplements()) {
-      addToCart(item);
-      toast.success(`${item.name} ajouté au panier`);
-      return;
-    }
-
+    // Tous les articles peuvent avoir des suppléments
     let initialStep = 'sauces';
     if (needsMeatSelection()) initialStep = 'meats';
     else if (needsBoissonSelection()) initialStep = 'boisson';
