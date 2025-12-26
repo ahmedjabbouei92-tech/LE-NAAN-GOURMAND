@@ -10,12 +10,18 @@ const MenuItem = ({ item }) => {
 
   const handleAddToCart = () => {
     addToCart(item);
-    toast.success(`${item.name} ajouté au panier`);
+    toast.success(`${item.name} ajouté au panier`, {
+      style: {
+        background: '#1A1A1A',
+        color: '#FFFFFF',
+        border: '1px solid #333333'
+      }
+    });
   };
 
   return (
     <Card 
-      className="overflow-hidden card-hover border border-border/50 bg-card"
+      className="overflow-hidden card-hover border border-border bg-card"
       data-testid={`menu-item-${item.id}`}
     >
       {item.image_url && (
@@ -30,7 +36,7 @@ const MenuItem = ({ item }) => {
       )}
       <div className="p-6">
         <h3 
-          className="text-xl font-heading font-semibold text-foreground mb-2 tracking-tight"
+          className="text-xl font-heading font-semibold text-white mb-2 tracking-tight"
           data-testid="menu-item-name"
         >
           {item.name}
@@ -52,7 +58,7 @@ const MenuItem = ({ item }) => {
           </span>
           <Button 
             onClick={handleAddToCart}
-            className="rounded-full btn-hover bg-primary hover:bg-primary/90"
+            className="rounded-full btn-hover bg-primary hover:bg-primary/90 text-black font-semibold"
             size="icon"
             data-testid="add-to-cart-button"
           >

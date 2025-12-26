@@ -25,7 +25,7 @@
 }
 
 .btn-hover:hover {
-  @apply -translate-y-1 shadow-xl;
+  @apply -translate-y-1 shadow-xl shadow-primary/20;
 }
 
 .btn-hover:active {
@@ -38,22 +38,22 @@
 }
 
 .card-hover:hover {
-  @apply border-primary/30 shadow-md;
+  @apply border-primary/50 shadow-lg shadow-primary/10;
 }
 
-/* Glassmorphism */
+/* Glassmorphism - Dark theme */
 .glass {
-  @apply bg-card/50 backdrop-blur-md;
+  @apply bg-card/80 backdrop-blur-lg border border-border/50;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Dark theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-secondary;
+  @apply bg-black;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -62,4 +62,13 @@
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-primary/50;
+}
+
+/* Glow effect for primary elements */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(179, 230, 84, 0.3);
+}
+
+.glow-primary:hover {
+  box-shadow: 0 0 30px rgba(179, 230, 84, 0.5);
 }

@@ -5,30 +5,32 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Design Guidelines Colors
+        // Le Naan Gourmand Design - Sombre & Élégant
         primary: {
-          DEFAULT: '#1A4D2E',
-          foreground: '#FFFFFF',
+          DEFAULT: '#B3E654', // Vert pistache du logo
+          light: '#C4ED7D',
+          dark: '#9AD43A',
+          foreground: '#000000',
         },
         secondary: {
-          DEFAULT: '#F5F1E8',
-          foreground: '#1A4D2E',
-        },
-        accent: {
-          DEFAULT: '#E07A5F',
+          DEFAULT: '#1A1A1A',
           foreground: '#FFFFFF',
         },
-        background: '#F5F1E8',
-        foreground: '#1A4D2E',
+        background: '#000000', // Noir profond
+        foreground: '#FFFFFF', // Blanc
         card: {
-          DEFAULT: '#FFFFFF',
-          foreground: '#2D3436',
+          DEFAULT: '#1A1A1A', // Gris très foncé
+          foreground: '#FFFFFF',
         },
         muted: {
-          DEFAULT: '#E8E4D9',
-          foreground: '#6B7280',
+          DEFAULT: '#2A2A2A',
+          foreground: '#A0A0A0',
         },
-        border: '#D1CFC7',
+        border: '#333333',
+        accent: {
+          DEFAULT: '#B3E654', // Vert pistache
+          foreground: '#000000',
+        },
         destructive: {
           DEFAULT: '#DC2626',
           foreground: '#FFFFFF',
