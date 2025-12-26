@@ -18,7 +18,7 @@ const VIANDES = [
   'Tenders',
   'Merguez',
   'Escalope',
-  'Poulet'
+  'Oriental'
 ];
 
 const MenuItem = ({ item }) => {
