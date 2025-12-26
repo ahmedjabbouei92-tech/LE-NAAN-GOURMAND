@@ -82,10 +82,10 @@ const MenuItem = ({ item }) => {
   };
 
   const handleAddToCart = () => {
-    // Tous les articles peuvent avoir des suppléments
+    // Tous les articles peuvent avoir des suppléments et boissons
     let initialStep = 'sauces';
     if (needsMeatSelection()) initialStep = 'meats';
-    else if (needsBoissonSelection()) initialStep = 'boisson';
+    else if (needsBoissonSelection()) initialStep = 'boisson'; // Boisson obligatoire pour menus
     
     setCurrentStep(initialStep);
     setIsDialogOpen(true);
@@ -99,13 +99,15 @@ const MenuItem = ({ item }) => {
       }
       setCurrentStep(needsBoissonSelection() ? 'boisson' : 'sauces');
     } else if (currentStep === 'boisson') {
-      if (!selectedBoisson) {
+      if (needsBoissonSelection() && !selectedBoisson) {
         toast.error('Veuillez sélectionner une boisson');
         return;
       }
       setCurrentStep('sauces');
     } else if (currentStep === 'sauces') {
       setCurrentStep('supplements');
+    } else if (currentStep === 'supplements') {
+      setCurrentStep('boisson_option'); // Nouvelle étape pour boisson optionnelle
     }
   };
 
