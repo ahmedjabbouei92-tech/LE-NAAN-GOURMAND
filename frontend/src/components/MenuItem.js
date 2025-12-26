@@ -360,8 +360,8 @@ const MenuItem = ({ item }) => {
                       const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
                       const others = selectedSupplements.filter(s => !s.name.includes('Sauce'));
                       let supplementsTotal = others.reduce((sum, s) => sum + s.price, 0);
-                      if (sauces.length > 3) {
-                        supplementsTotal += (sauces.length - 3) * 0.50;
+                      if (sauces.length > 2) {
+                        supplementsTotal += (sauces.length - 2) * 0.50;
                       }
                       return (item.price + supplementsTotal).toFixed(2);
                     })()}€
