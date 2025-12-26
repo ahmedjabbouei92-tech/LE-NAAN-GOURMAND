@@ -1,15 +1,91 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
+const VIANDES = [
+  'Kebab',
+  'Nuggets', 
+  'Steak',
+  'Cordon Bleu',
+  'Tikka',
+  'Tandoori',
+  'Tenders',
+  'Merguez',
+  'Escalope',
+  'Poulet'
+];
+
 const MenuItem = ({ item }) => {
   const { addToCart } = useCart();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedMeats, setSelectedMeats] = useState([]);
+
+  // Détecter si l'article nécessite une sélection de viande
+  const needsMeatSelection = () => {
+    const name = item.name.toLowerCase();
+    return (
+      (name.includes('tacos') || name.includes('bowl') || name.includes('assiette')) &&
+      (name.includes('simple') || name.includes('caprice') || name.includes('royal'))
+    );
+  };
+
+  // Déterminer le nombre de viandes à sélectionner
+  const getMeatCount = () => {
+    const name = item.name.toLowerCase();
+    if (name.includes('simple')) return 1;
+    if (name.includes('caprice')) return 2;
+    if (name.includes('royal')) return 3;
+    return 0;
+  };
+
+  const handleMeatToggle = (meat) => {
+    const meatCount = getMeatCount();
+    if (selectedMeats.includes(meat)) {
+      setSelectedMeats(selectedMeats.filter(m => m !== meat));
+    } else {
+      if (selectedMeats.length < meatCount) {
+        setSelectedMeats([...selectedMeats, meat]);
+      } else {
+        toast.error(`Vous ne pouvez sélectionner que ${meatCount} viande(s)`);
+      }
+    }
+  };
 
   const handleAddToCart = () => {
-    addToCart(item);
+    if (needsMeatSelection()) {
+      setIsDialogOpen(true);
+    } else {
+      addToCart(item);
+      toast.success(`${item.name} ajouté au panier`, {
+        style: {
+          background: '#1A1A1A',
+          color: '#FFFFFF',
+          border: '1px solid #333333'
+        }
+      });
+    }
+  };
+
+  const confirmSelection = () => {
+    const meatCount = getMeatCount();
+    if (selectedMeats.length !== meatCount) {
+      toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
+      return;
+    }
+
+    const itemWithMeats = {
+      ...item,
+      selectedMeats: selectedMeats,
+      displayName: `${item.name} (${selectedMeats.join(', ')})`
+    };
+
+    addToCart(itemWithMeats);
     toast.success(`${item.name} ajouté au panier`, {
       style: {
         background: '#1A1A1A',
@@ -17,56 +93,109 @@ const MenuItem = ({ item }) => {
         border: '1px solid #333333'
       }
     });
+    setIsDialogOpen(false);
+    setSelectedMeats([]);
   };
 
   return (
-    <Card 
-      className="overflow-hidden card-hover border border-border bg-card"
-      data-testid={`menu-item-${item.id}`}
-    >
-      {item.image_url && (
-        <div className="aspect-[4/3] overflow-hidden">
-          <img 
-            src={item.image_url} 
-            alt={item.name}
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-            data-testid="menu-item-image"
-          />
-        </div>
-      )}
-      <div className="p-6">
-        <h3 
-          className="text-xl font-heading font-semibold text-white mb-2 tracking-tight"
-          data-testid="menu-item-name"
-        >
-          {item.name}
-        </h3>
-        {item.description && (
-          <p 
-            className="text-sm text-muted-foreground mb-4 leading-relaxed"
-            data-testid="menu-item-description"
-          >
-            {item.description}
-          </p>
+    <>
+      <Card 
+        className="overflow-hidden card-hover border border-border bg-card"
+        data-testid={`menu-item-${item.id}`}
+      >
+        {item.image_url && (
+          <div className="aspect-[4/3] overflow-hidden">
+            <img 
+              src={item.image_url} 
+              alt={item.name}
+              className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+              data-testid="menu-item-image"
+            />
+          </div>
         )}
-        <div className="flex items-center justify-between">
-          <span 
-            className="text-2xl font-heading font-bold text-primary"
-            data-testid="menu-item-price"
+        <div className="p-6">
+          <h3 
+            className="text-xl font-heading font-semibold text-white mb-2 tracking-tight"
+            data-testid="menu-item-name"
           >
-            {item.price.toFixed(2)}€
-          </span>
-          <Button 
-            onClick={handleAddToCart}
-            className="rounded-full btn-hover bg-primary hover:bg-primary/90 text-black font-semibold"
-            size="icon"
-            data-testid="add-to-cart-button"
-          >
-            <Plus className="w-5 h-5" />
-          </Button>
+            {item.name}
+          </h3>
+          {item.description && (
+            <p 
+              className="text-sm text-muted-foreground mb-4 leading-relaxed"
+              data-testid="menu-item-description"
+            >
+              {item.description}
+            </p>
+          )}
+          <div className="flex items-center justify-between">
+            <span 
+              className="text-2xl font-heading font-bold text-primary"
+              data-testid="menu-item-price"
+            >
+              {item.price.toFixed(2)}€
+            </span>
+            <Button 
+              onClick={handleAddToCart}
+              className="rounded-full btn-hover bg-primary hover:bg-primary/90 text-black font-semibold"
+              size="icon"
+              data-testid="add-to-cart-button"
+            >
+              <Plus className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+
+      {/* Dialog for meat selection */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="bg-card border-border max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white text-xl font-heading">
+              Choisissez vos viandes
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-muted-foreground">
+              Sélectionnez <span className="text-primary font-bold">{getMeatCount()}</span> viande(s)
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {VIANDES.map((meat) => (
+                <div
+                  key={meat}
+                  onClick={() => handleMeatToggle(meat)}
+                  className={`flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all ${
+                    selectedMeats.includes(meat)
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border hover:border-primary/50'
+                  }`}
+                  data-testid={`meat-option-${meat}`}
+                >
+                  <Checkbox
+                    checked={selectedMeats.includes(meat)}
+                    className="border-primary"
+                  />
+                  <Label className="text-white cursor-pointer flex-1">{meat}</Label>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between items-center pt-4 border-t border-border">
+              <span className="text-sm text-muted-foreground">
+                {selectedMeats.length} / {getMeatCount()} sélectionnée(s)
+              </span>
+              <Button
+                onClick={confirmSelection}
+                disabled={selectedMeats.length !== getMeatCount()}
+                className="bg-primary hover:bg-primary/90 text-black font-semibold"
+                data-testid="confirm-meat-selection"
+              >
+                Ajouter au panier
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

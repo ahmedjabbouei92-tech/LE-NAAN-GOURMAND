@@ -26,20 +26,34 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = (item) => {
     setCart(prev => {
-      const existingItem = prev.find(i => i.menu_item_id === item.id);
+      // Créer un ID unique basé sur l'item et les viandes sélectionnées
+      const cartItemId = item.selectedMeats 
+        ? `${item.id}-${item.selectedMeats.sort().join('-')}`
+        : item.id;
+
+      const existingItem = prev.find(i => {
+        if (item.selectedMeats) {
+          return i.menu_item_id === cartItemId;
+        }
+        return i.menu_item_id === item.id;
+      });
+
       if (existingItem) {
         return prev.map(i => 
-          i.menu_item_id === item.id 
+          i.menu_item_id === cartItemId
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
       }
+
       return [...prev, {
-        menu_item_id: item.id,
-        name: item.name,
+        menu_item_id: cartItemId,
+        original_item_id: item.id,
+        name: item.displayName || item.name,
         price: item.price,
         quantity: 1,
-        notes: ''
+        notes: '',
+        selectedMeats: item.selectedMeats || null
       }];
     });
   };

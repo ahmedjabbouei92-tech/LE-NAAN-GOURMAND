@@ -71,9 +71,17 @@ const Cart = () => {
 
     setLoading(true);
     try {
-      // Create order
+      // Préparer les items pour la commande (enlever l'ID unique du panier, garder l'original)
+      const orderItems = cart.map(item => ({
+        menu_item_id: item.original_item_id || item.menu_item_id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        notes: item.notes
+      }));
+
       const orderData = {
-        items: cart,
+        items: orderItems,
         delivery_type: deliveryType,
         customer_name: customerInfo.name,
         customer_phone: customerInfo.phone,
@@ -136,6 +144,9 @@ const Cart = () => {
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-white" data-testid="cart-item-name">{item.name}</h3>
+                    {item.selectedMeats && (
+                      <p className="text-sm text-primary mt-1">🥩 {item.selectedMeats.join(', ')}</p>
+                    )}
                     <p className="text-primary font-bold" data-testid="cart-item-price">{item.price.toFixed(2)}€</p>
                   </div>
                   <Button
