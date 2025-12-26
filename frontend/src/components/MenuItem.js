@@ -314,17 +314,48 @@ const MenuItem = ({ item }) => {
                   <span className="text-white">{item.price.toFixed(2)}€</span>
                 </div>
                 {selectedSupplements.length > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Suppléments:</span>
-                    <span className="text-primary">
-                      +{selectedSupplements.reduce((sum, s) => sum + s.price, 0).toFixed(2)}€
-                    </span>
-                  </div>
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Suppléments:</span>
+                      <span className="text-primary">
+                        +{(() => {
+                          const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
+                          const others = selectedSupplements.filter(s => !s.name.includes('Sauce'));
+                          let total = others.reduce((sum, s) => sum + s.price, 0);
+                          if (sauces.length > 3) {
+                            total += (sauces.length - 3) * 0.50;
+                          }
+                          return total.toFixed(2);
+                        })()}€
+                      </span>
+                    </div>
+                    {(() => {
+                      const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
+                      if (sauces.length > 0) {
+                        return (
+                          <div className="text-xs text-muted-foreground">
+                            {sauces.length <= 3 
+                              ? `${sauces.length} sauce(s) - Gratuites`
+                              : `${sauces.length} sauces - 3 gratuites, ${sauces.length - 3} payante(s) (+${((sauces.length - 3) * 0.50).toFixed(2)}€)`
+                            }
+                          </div>
+                        );
+                      }
+                    })()}
+                  </>
                 )}
                 <div className="flex justify-between text-lg font-bold">
                   <span className="text-white">Total:</span>
                   <span className="text-primary">
-                    {(item.price + selectedSupplements.reduce((sum, s) => sum + s.price, 0)).toFixed(2)}€
+                    {(() => {
+                      const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
+                      const others = selectedSupplements.filter(s => !s.name.includes('Sauce'));
+                      let supplementsTotal = others.reduce((sum, s) => sum + s.price, 0);
+                      if (sauces.length > 3) {
+                        supplementsTotal += (sauces.length - 3) * 0.50;
+                      }
+                      return (item.price + supplementsTotal).toFixed(2);
+                    })()}€
                   </span>
                 </div>
                 <div className="flex space-x-2">
