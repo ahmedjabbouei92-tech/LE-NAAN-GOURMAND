@@ -331,8 +331,8 @@ const MenuItem = ({ item }) => {
                           const sauces = selectedSupplements.filter(s => s.name.includes('Sauce'));
                           const others = selectedSupplements.filter(s => !s.name.includes('Sauce'));
                           let total = others.reduce((sum, s) => sum + s.price, 0);
-                          if (sauces.length > 3) {
-                            total += (sauces.length - 3) * 0.50;
+                          if (sauces.length > 2) {
+                            total += (sauces.length - 2) * 0.50;
                           }
                           return total.toFixed(2);
                         })()}€
@@ -343,9 +343,9 @@ const MenuItem = ({ item }) => {
                       if (sauces.length > 0) {
                         return (
                           <div className="text-xs text-muted-foreground">
-                            {sauces.length <= 3 
+                            {sauces.length <= 2 
                               ? `${sauces.length} sauce(s) - Gratuites`
-                              : `${sauces.length} sauces - 3 gratuites, ${sauces.length - 3} payante(s) (+${((sauces.length - 3) * 0.50).toFixed(2)}€)`
+                              : `${sauces.length} sauces - 2 gratuites, ${sauces.length - 2} payante(s) (+${((sauces.length - 2) * 0.50).toFixed(2)}€)`
                             }
                           </div>
                         );
