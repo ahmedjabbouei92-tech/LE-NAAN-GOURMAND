@@ -165,11 +165,15 @@ const MenuItem = ({ item }) => {
   };
 
   const handleAddToCart = () => {
+    // Priority order: meats > boisson > supplements > direct add
     if (needsMeatSelection()) {
       setIsDialogOpen(true);
       setShowSupplements(false);
+    } else if (needsBoissonSelection()) {
+      setIsDialogOpen(true);
+      setShowSupplements(false);
     } else if (canHaveSupplements()) {
-      // Articles qui peuvent avoir des suppléments mais pas de sélection de viandes (ex: Naans)
+      // Articles qui peuvent avoir des suppléments mais pas de sélection de viandes/boisson (ex: Naans)
       setIsDialogOpen(true);
       setShowSupplements(true);
     } else {
