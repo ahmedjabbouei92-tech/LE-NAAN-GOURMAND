@@ -228,6 +228,86 @@ async def login(credentials: UserLogin):
     user_obj = User(**user)
     return {"user": user_obj.model_dump(), "token": token}
 
+# ==================== CLIENT AUTH ROUTES ====================
+
+@api_router.post("/client/register")
+async def client_register(user_data: UserCreate):
+    # Check if user exists
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email déjà utilisé")
+    
+    user = User(
+        email=user_data.email,
+        name=user_data.name,
+        role="client"
+    )
+    doc = user.model_dump()
+    doc['password'] = hash_password(user_data.password)
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['phone'] = ""
+    doc['address'] = ""
+    doc['postal_code'] = ""
+    
+    await db.users.insert_one(doc)
+    token = create_access_token({"user_id": user.id})
+    return {"user": user.model_dump(), "token": token}
+
+@api_router.post("/client/login")
+async def client_login(credentials: UserLogin):
+    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user or not verify_password(credentials.password, user['password']):
+        raise HTTPException(status_code=401, detail="Email ou mot de passe incorrect")
+    
+    if user.get('role') != 'client':
+        raise HTTPException(status_code=403, detail="Accès réservé aux clients")
+    
+    token = create_access_token({"user_id": user['id']})
+    user_obj = User(**user)
+    return {"user": user_obj.model_dump(), "token": token}
+
+@api_router.get("/client/profile")
+async def get_client_profile(current_user: User = Depends(get_current_user)):
+    user = await db.users.find_one({"id": current_user.id}, {"_id": 0, "password": 0})
+    return user
+
+@api_router.put("/client/profile")
+async def update_client_profile(
+    phone: Optional[str] = None,
+    address: Optional[str] = None,
+    postal_code: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    update_data = {}
+    if phone is not None:
+        update_data['phone'] = phone
+    if address is not None:
+        update_data['address'] = address
+    if postal_code is not None:
+        update_data['postal_code'] = postal_code
+    
+    if update_data:
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$set": update_data}
+        )
+    
+    user = await db.users.find_one({"id": current_user.id}, {"_id": 0, "password": 0})
+    return user
+
+@api_router.get("/client/orders")
+async def get_client_orders(current_user: User = Depends(get_current_user)):
+    orders = await db.orders.find(
+        {"customer_email": current_user.email},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    for order in orders:
+        if isinstance(order['created_at'], str):
+            order['created_at'] = datetime.fromisoformat(order['created_at'])
+    
+    return orders
+
 # ==================== PUBLIC ROUTES ====================
 
 @api_router.get("/menu/categories", response_model=List[Category])
