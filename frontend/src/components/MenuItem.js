@@ -62,10 +62,10 @@ const SUPPLEMENTS = [
 const MenuItem = ({ item }) => {
   const { addToCart } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState('meats'); // 'meats' | 'boisson' | 'sauces' | 'supplements'
   const [selectedMeats, setSelectedMeats] = useState([]);
   const [selectedBoisson, setSelectedBoisson] = useState('');
   const [selectedSupplements, setSelectedSupplements] = useState([]);
-  const [showSupplements, setShowSupplements] = useState(false);
 
   // Détecter si l'article nécessite une sélection de viande
   const needsMeatSelection = () => {
