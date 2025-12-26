@@ -167,27 +167,66 @@ const MenuItem = ({ item }) => {
   };
 
   const handleAddToCart = () => {
-    // Priority order: meats > boisson > supplements > direct add
+    // Déterminer l'étape initiale
+    let initialStep = 'sauces'; // Par défaut on commence par les sauces
+    
     if (needsMeatSelection()) {
-      setIsDialogOpen(true);
-      setShowSupplements(false);
+      initialStep = 'meats';
     } else if (needsBoissonSelection()) {
-      setIsDialogOpen(true);
-      setShowSupplements(false);
-    } else if (canHaveSupplements()) {
-      // Articles qui peuvent avoir des suppléments mais pas de sélection de viandes/boisson (ex: Naans)
-      setIsDialogOpen(true);
-      setShowSupplements(true);
-    } else {
-      addToCart(item);
-      toast.success(`${item.name} ajouté au panier`, {
-        style: {
-          background: '#1A1A1A',
-          color: '#FFFFFF',
-          border: '1px solid #333333'
-        }
-      });
+      initialStep = 'boisson';
     }
+    
+    setCurrentStep(initialStep);
+    setIsDialogOpen(true);
+  };
+
+  const handleNextStep = () => {
+    if (currentStep === 'meats') {
+      const meatCount = getMeatCount();
+      if (selectedMeats.length !== meatCount) {
+        toast.error(`Veuillez sélectionner ${meatCount} viande(s)`);
+        return;
+      }
+      // Après les viandes, aller vers boisson si c'est un menu, sinon vers sauces
+      if (needsBoissonSelection()) {
+        setCurrentStep('boisson');
+      } else {
+        setCurrentStep('sauces');
+      }
+    } else if (currentStep === 'boisson') {
+      if (!selectedBoisson) {
+        toast.error('Veuillez sélectionner une boisson');
+        return;
+      }
+      setCurrentStep('sauces');
+    } else if (currentStep === 'sauces') {
+      setCurrentStep('supplements');
+    }
+  };
+
+  const handlePreviousStep = () => {
+    if (currentStep === 'supplements') {
+      setCurrentStep('sauces');
+    } else if (currentStep === 'sauces') {
+      if (needsBoissonSelection()) {
+        setCurrentStep('boisson');
+      } else if (needsMeatSelection()) {
+        setCurrentStep('meats');
+      }
+    } else if (currentStep === 'boisson') {
+      if (needsMeatSelection()) {
+        setCurrentStep('meats');
+      }
+    }
+  };
+
+  const canGoNext = () => {
+    if (currentStep === 'meats') {
+      return selectedMeats.length === getMeatCount();
+    } else if (currentStep === 'boisson') {
+      return selectedBoisson !== '';
+    }
+    return true;
   };
 
   const confirmSelection = () => {
