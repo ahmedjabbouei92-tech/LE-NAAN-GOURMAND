@@ -411,6 +411,11 @@ async def get_delivery_settings():
 
 @api_router.post("/orders", response_model=Order)
 async def create_order(order_data: OrderCreate):
+    # Check if restaurant is open
+    is_open = await is_restaurant_open()
+    if not is_open:
+        raise HTTPException(status_code=400, detail="Le restaurant est actuellement fermé. Horaires: 11h30 - 01h00")
+    
     # Validate delivery if needed
     if order_data.delivery_type == "delivery":
         if not is_delivery_available():
