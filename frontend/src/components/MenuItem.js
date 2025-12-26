@@ -21,6 +21,21 @@ const VIANDES = [
   'Oriental'
 ];
 
+const BOISSONS = [
+  'Coca Cola',
+  'Coca Cherry',
+  'Coca Zéro',
+  'Lipton Ice Tea',
+  'Oasis Tropical',
+  'Oasis Fraise',
+  'Fanta Orange',
+  'Fanta Citron',
+  'Hawaï',
+  'Orangina',
+  'Sprite',
+  'Eau'
+];
+
 const SUPPLEMENTS = [
   { name: 'Fromage Cheddar', price: 1.50 },
   { name: 'Fromage Raclette', price: 1.50 },
